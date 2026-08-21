@@ -19,7 +19,7 @@ func WrapRetryable(op string, err error) error {
 }
 
 func IsRetryable(err error) bool {
-	return err == ErrRetryable
+	return errors.Is(err, ErrRetryable)
 }
 
 func ClassifyOutcome(err error) string {
