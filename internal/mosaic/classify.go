@@ -19,7 +19,13 @@ func WrapRetryable(op string, err error) error {
 }
 
 func IsRetryable(err error) bool {
-	return err == ErrRetryable
+	// Walk the wrap chain instead of comparing for identity: WrapRetryable
+	// returns fmt.Errorf("...: %w", ErrRetryable), a distinct *fmt.wrapError
+	// that merely contains the sentinel. A direct == comparison never matches
+	// the wrapped value, so a wrapped retryable error is misclassified as
+	// terminal and the upper layer stops retrying. errors.Is unwraps until it
+	// finds ErrRetryable (or reaches nil), restoring the retry verdict.
+	return errors.Is(err, ErrRetryable)
 }
 
 func ClassifyOutcome(err error) string {
